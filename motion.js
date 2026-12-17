@@ -59,3 +59,43 @@ watchRevealTargets();
 const productGrid=document.querySelector('#product-grid');
 new MutationObserver(watchRevealTargets).observe(productGrid,{childList:true});
 reduceMotion.addEventListener?.('change',event=>{if(event.matches)document.querySelectorAll('.motion-reveal').forEach(el=>el.classList.add('is-visible'))});
+
+// Subtle, lightweight snowfall overlay; disabled when reduced motion is preferred.
+if(!reduceMotion.matches){
+  const snow=document.createElement('canvas');
+  snow.className='snow-canvas';
+  snow.setAttribute('aria-hidden','true');
+  document.body.appendChild(snow);
+  const ctx=snow.getContext('2d');
+  if(ctx){
+    const count=window.innerWidth<760?14:26;
+    const flakes=Array.from({length:count},()=>({
+      x:Math.random()*window.innerWidth,
+      y:Math.random()*window.innerHeight,
+      r:1+Math.random()*1.8,
+      vy:.28+Math.random()*.42,
+      vx:(Math.random()-.5)*.22,
+      a:.25+Math.random()*.35
+    }));
+    const resizeSnow=()=>{snow.width=window.innerWidth;snow.height=window.innerHeight};
+    resizeSnow();
+    window.addEventListener('resize',resizeSnow,{passive:true});
+    let snowFrame;
+    const tickSnow=()=>{
+      if(!document.hidden && !reduceMotion.matches){
+        ctx.clearRect(0,0,snow.width,snow.height);
+        for(const f of flakes){
+          f.y+=f.vy;f.x+=f.vx;
+          if(f.y>snow.height+4){f.y=-4;f.x=Math.random()*snow.width}
+          if(f.x>snow.width+4)f.x=-4;
+          if(f.x<-4)f.x=snow.width+4;
+          ctx.fillStyle=`rgba(255,253,250,${f.a})`;
+          ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+        }
+      }
+      snowFrame=requestAnimationFrame(tickSnow);
+    };
+    tickSnow();
+    reduceMotion.addEventListener?.('change',e=>{if(e.matches){cancelAnimationFrame(snowFrame);snow.remove()}});
+  }
+}
