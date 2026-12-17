@@ -62,9 +62,11 @@ async function main() {
     await client?.close().catch(() => {});
     const starter = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
     const imported = JSON.parse(fs.readFileSync(path.join(root, 'data', 'amazon-products.json'), 'utf8'));
+    const winterhouseFile = path.join(root, 'data', 'winterhouse-gifts.json');
+    const winterhouseGifts = fs.existsSync(winterhouseFile) ? JSON.parse(fs.readFileSync(winterhouseFile, 'utf8')) : [];
     const artworkIds = { 'Christmas Trees':[6273487,6249737,29693547], 'Tree Ornaments':[41666639,10552537,10640765,14567731,10684885,1672337], 'Tree Toppers & Skirts':[14567731,6273487,6218705], Lights:[1400136,6284015,30508342,1764091], 'Wreaths & Garlands':[6218705,6174679,6315163], 'Indoor Decorations':[6102510,6176850,35364429], 'Stockings & Gift Wrap':[6305608,5272213,35216606], 'Table & Kitchen':[6279165,6607376,5708885,14631727], 'Party Supplies':[35216606,6176850,6212471], 'Candles & Fragrance':[6106028,6174679,6279165], 'DIY & Crafts':[19364674,5272213,6176850] };
     const categoryIndexes = new Map();
-    products = [...starter, ...imported.map(item => {
+    products = [...starter, ...winterhouseGifts, ...imported.map(item => {
       const index = categoryIndexes.get(item.category) || 0;
       categoryIndexes.set(item.category, index + 1);
       const ids = artworkIds[item.category] || [6212471];
@@ -94,14 +96,16 @@ async function main() {
       if (url.pathname === '/api/products' && req.method === 'GET') {
         const q = (url.searchParams.get('q') || '').trim();
         const category = url.searchParams.get('category') || 'All gifts';
+        const audience = (url.searchParams.get('audience') || '').trim();
         const filter = {};
         if (category !== 'All gifts') filter.category = category;
+        if (audience) filter.audience = audience;
         if (q) {
           const search = new RegExp(escapeRegex(q.slice(0, 100)), 'i');
-          filter.$or = [{ name: search }, { description: search }, { category: search }];
+          filter.$or = [{ name: search }, { description: search }, { category: search }, { audience: search }];
         }
         const items = Array.isArray(products)
-          ? products.filter(item => (category === 'All gifts' || item.category === category) && (!q || new RegExp(escapeRegex(q.slice(0, 100)), 'i').test(`${item.name} ${item.description || ''} ${item.category}`)))
+          ? products.filter(item => (category === 'All gifts' || item.category === category) && (!audience || item.audience === audience) && (!q || new RegExp(escapeRegex(q.slice(0, 100)), 'i').test(`${item.name} ${item.description || ''} ${item.category} ${item.audience || ''}`)))
           : await products.find(filter, { projection: { _id: 0 } }).sort({ id: 1 }).toArray();
         return send(res, 200, items);
       }

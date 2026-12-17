@@ -1,8 +1,9 @@
 const AFFILIATE_CONFIG = Object.freeze({
   storeId: 'winterhouse',
   tag: 'winterhouse-21',
-  allowedHosts: ['www.amazon.in', 'amazon.in', 'amzn.in']
+  allowedHosts: ['www.amazon.in', 'amazon.in', 'amzn.in', 'www.amazon.com', 'amazon.com']
 });
+const PAGE_SIZE = 16;
 
 const PEXELS_FALLBACK = {
   'Christmas Trees': [6273487, 6249737, 29693547],
@@ -67,11 +68,15 @@ const sortSelect = document.querySelector('#sort-products');
 const filterRow = document.querySelector('#filter-row');
 const resultsSummary = document.querySelector('#results-summary');
 const clearFiltersBtn = document.querySelector('#clear-filters');
+const loadMoreWrap = document.querySelector('#load-more-wrap');
+const loadMoreBtn = document.querySelector('#load-more-btn');
 
 let products = [];
 const productCache = new Map();
 let localCatalogPromise = null;
 let activeCategory = 'All gifts';
+let activeAudience = '';
+let visibleCount = PAGE_SIZE;
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('winter-house-cart') || '{}') || {}; } catch { cart = {}; }
 let toastTimer;
@@ -98,7 +103,7 @@ function amazonHref(product) {
   try {
     const url = new URL(product?.amazonUrl || '');
     if (url.protocol !== 'https:' || !AFFILIATE_CONFIG.allowedHosts.includes(url.hostname)) return null;
-    if (url.hostname.includes('amazon.in') && !url.searchParams.has('tag')) {
+    if ((url.hostname.includes('amazon.in') || url.hostname.includes('amazon.com')) && !url.searchParams.has('tag')) {
       url.searchParams.set('tag', AFFILIATE_CONFIG.tag);
     }
     return url.href;
@@ -128,11 +133,13 @@ async function fetchJsonStrict(url) {
 async function fetchLocalCatalog() {
   if (!localCatalogPromise) {
     localCatalogPromise = (async () => {
-      const [starterRes, amazonRes] = await Promise.allSettled([
+      const [starterRes, winterhouseRes, amazonRes] = await Promise.allSettled([
         fetchJsonStrict('/data/products.json'),
+        fetchJsonStrict('/data/winterhouse-gifts.json'),
         fetchJsonStrict('/data/amazon-products.json')
       ]);
       const starter = starterRes.status === 'fulfilled' && Array.isArray(starterRes.value) ? starterRes.value : [];
+      const winterhouse = winterhouseRes.status === 'fulfilled' && Array.isArray(winterhouseRes.value) ? winterhouseRes.value : [];
       const imported = amazonRes.status === 'fulfilled' && Array.isArray(amazonRes.value) ? amazonRes.value : [];
       const categoryIndexes = new Map();
       const mappedImported = imported.map(item => {
@@ -148,7 +155,7 @@ async function fetchLocalCatalog() {
           tag: item.tag || 'AMAZON INDIA'
         };
       });
-      const combined = [...starter, ...mappedImported];
+      const combined = [...starter, ...winterhouse, ...mappedImported];
       if (!combined.length) throw new Error('No catalog data available');
       return combined;
     })();
@@ -157,23 +164,35 @@ async function fetchLocalCatalog() {
 }
 
 function updateFilterUi() {
-  const hasFilters = activeCategory !== 'All gifts' || searchInput.value.trim().length > 0 || sortSelect.value !== 'featured';
+  const hasFilters = activeCategory !== 'All gifts' || Boolean(activeAudience) || searchInput.value.trim().length > 0 || sortSelect.value !== 'featured';
   clearFiltersBtn?.classList.toggle('hidden', !hasFilters);
   document.querySelectorAll('.collection-pill').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.collection === activeCategory);
+    const isActive = (btn.dataset.collection && btn.dataset.collection === activeCategory) || (btn.dataset.audience && btn.dataset.audience === activeAudience);
+    btn.classList.toggle('active', Boolean(isActive));
   });
 }
 
 function setCategory(category, shouldScroll = true) {
   activeCategory = category;
+  activeAudience = '';
+  visibleCount = PAGE_SIZE;
   document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b.dataset.category === category));
   if (shouldScroll) document.querySelector('#shop').scrollIntoView({ behavior: 'smooth' });
+  loadProducts();
+}
+
+function setAudience(audience) {
+  activeAudience = activeAudience === audience ? '' : audience;
+  activeCategory = 'All gifts';
+  visibleCount = PAGE_SIZE;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.toggle('active', b.dataset.category === 'All gifts'));
   loadProducts();
 }
 
 function resetAllFilters() {
   searchInput.value = '';
   sortSelect.value = 'featured';
+  activeAudience = '';
   setCategory('All gifts', false);
 }
 
@@ -220,6 +239,7 @@ async function loadProducts() {
   const params = new URLSearchParams();
   if (query) params.set('q', query);
   if (activeCategory !== 'All gifts') params.set('category', activeCategory);
+  if (activeAudience) params.set('audience', activeAudience);
 
   try {
     let data;
@@ -230,8 +250,9 @@ async function loadProducts() {
       const needle = query.toLowerCase();
       data = catalog.filter(item => {
         const matchesCat = activeCategory === 'All gifts' || item.category === activeCategory;
-        const matchesQuery = !needle || `${item.name} ${item.description || ''} ${item.category}`.toLowerCase().includes(needle);
-        return matchesCat && matchesQuery;
+        const matchesAud = !activeAudience || item.audience === activeAudience;
+        const matchesQuery = !needle || `${item.name} ${item.description || ''} ${item.category} ${item.audience || ''}`.toLowerCase().includes(needle);
+        return matchesCat && matchesAud && matchesQuery;
       });
     }
     if (requestId !== loadRequestId) return;
@@ -249,20 +270,28 @@ async function loadProducts() {
 
 function renderProducts() {
   const query = searchInput.value.trim();
+  const visible = products.slice(0, visibleCount);
   if (resultsSummary) {
-    const scope = activeCategory === 'All gifts' ? 'all categories' : activeCategory;
+    const scope = activeAudience || (activeCategory === 'All gifts' ? 'all categories' : activeCategory);
     resultsSummary.textContent = query
-      ? `Showing ${products.length} ${products.length === 1 ? 'gift' : 'gifts'} for “${query}” in ${scope}`
-      : `Showing ${products.length} curated ${products.length === 1 ? 'gift' : 'gifts'} in ${scope}`;
+      ? `Showing ${visible.length} of ${products.length} ${products.length === 1 ? 'gift' : 'gifts'} for “${query}” in ${scope}`
+      : `Showing ${visible.length} of ${products.length} curated ${products.length === 1 ? 'gift' : 'gifts'} in ${scope}`;
   }
 
   if (!products.length) {
+    loadMoreWrap?.classList.add('hidden');
     grid.innerHTML = `<div class="empty-state"><p>No gifts matched your search just yet.</p><button type="button" class="primary-button" id="empty-reset">Show all gifts <span>→</span></button></div>`;
     document.querySelector('#empty-reset')?.addEventListener('click', resetAllFilters);
     return;
   }
 
-  grid.innerHTML = products.map(p => {
+  const remaining = products.length - visible.length;
+  if (loadMoreWrap && loadMoreBtn) {
+    loadMoreWrap.classList.toggle('hidden', remaining <= 0);
+    loadMoreBtn.textContent = `Show more gifts (${remaining} more)`;
+  }
+
+  grid.innerHTML = visible.map(p => {
     const name = escapeHtml(p.name);
     const category = escapeHtml(p.category);
     const tag = escapeHtml(p.tag || 'GIFT GUIDE');
@@ -421,7 +450,14 @@ filterRow.addEventListener('click', e => {
   if (btn) setCategory(btn.dataset.category);
 });
 document.querySelectorAll('.category-tile').forEach(btn => btn.addEventListener('click', () => setCategory(btn.dataset.category)));
-document.querySelectorAll('.collection-pill').forEach(btn => btn.addEventListener('click', () => setCategory(btn.dataset.collection, false)));
+document.querySelectorAll('.collection-pill').forEach(btn => btn.addEventListener('click', () => {
+  if (btn.dataset.audience) setAudience(btn.dataset.audience);
+  else if (btn.dataset.collection) setCategory(btn.dataset.collection, false);
+}));
+loadMoreBtn?.addEventListener('click', () => {
+  visibleCount += PAGE_SIZE;
+  renderProducts();
+});
 document.querySelectorAll('[data-nav-category]').forEach(link => link.addEventListener('click', () => setCategory(link.dataset.navCategory)));
 document.querySelectorAll('[data-info]').forEach(btn => btn.addEventListener('click', () => openInfoModal(btn.dataset.info)));
 clearFiltersBtn?.addEventListener('click', resetAllFilters);
