@@ -1,0 +1,15 @@
+{
+  "name": "winter-house",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A festive 3D Christmas gift storefront",
+  "engines": { "node": ">=20.19.0" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "import:amazon-products": "node scripts/import-amazon-products.js"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.1"
+  }
+}

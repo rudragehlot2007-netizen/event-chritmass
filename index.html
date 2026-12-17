@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f3ed" />
+  <meta name="description" content="Thoughtful gifts for a season worth remembering. Find your Christmas feeling at Winter House." />
+  <title>Winter House — Gifts that feel like Christmas</title>
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/local-overrides.css" />
+  <link rel="stylesheet" href="/motion.css" />
+  <link rel="stylesheet" href="/catalog.css" />
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <div class="announcement"><span>✳</span> A little extra magic: complimentary gift wrap on every order <span class="announcement-arrow">→</span></div>
+  <header class="site-header">
+    <button class="mobile-menu icon-button" aria-label="Open menu"><span></span><span></span></button>
+    <a class="brand" href="#top" aria-label="Winter House home"><span class="brand-mark">✳</span><span>WINTER<span class="brand-light"> HOUSE</span><small>THOUGHTFUL THINGS, GIVEN WELL</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#shop" data-nav-category="All gifts">Shop all</a><a href="#shop" data-nav-category="For little ones">For little ones</a><a href="#shop" data-nav-category="Wellness">For slow moments</a><a href="#story">Our little story</a></nav>
+    <div class="header-actions"><button class="icon-button search-toggle" aria-label="Search gifts"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="cart-button" aria-label="View shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Bag</span><i id="cart-count">0</i></button></div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art"><div id="three-stage" aria-hidden="true"></div><div class="hero-photo" role="img" aria-label="A cozy Christmas tree with warm lights and wrapped gifts"></div><div class="hero-glow"></div><div class="floating-note"><span class="note-star">✳</span><span>THE MOST WONDERFUL<br/>THING ABOUT CHRISTMAS?</span><strong>Giving with feeling.</strong></div><div class="hero-counter">01 <span>—</span> 03</div></div>
+      <div class="hero-copy"><p class="eyebrow"><span></span> THE GIFTING SEASON, THOUGHTFULLY DONE</p><h1 id="hero-title">Make their<br/>Christmas <em>feel</em><br/>like Christmas.</h1><p class="hero-description">Little treasures, lasting comforts, and the kind of gifts that say, “I really thought of you.”</p><a class="primary-button" href="#shop">Find their something <span>↗</span></a><div class="hero-foot"><div class="avatar-stack"><span>R</span><span>A</span><span>M</span></div><div><strong>Made for your favourite people</strong><small>Thoughtful finds for every kind of joy</small></div><span class="hero-sparkle">✳</span></div></div>
+      <div class="hero-decoration decor-one">✳</div><div class="hero-decoration decor-two">✴</div>
+    </section>
+
+    <section class="trust-strip"><div><span>✳</span> A LITTLE SOMETHING FOR EVERYONE</div><i></i><div><span>✳</span> WRAPPED WITH A WHOLE LOT OF LOVE</div><i></i><div><span>✳</span> DELIVERED IN TIME FOR THE MAGIC</div></section>
+
+    <section class="categories section-wrap" id="categories"><div class="section-heading"><div><p class="eyebrow">A GOOD PLACE TO START</p><h2>What are they <em>like?</em></h2></div><a class="text-link" href="#shop" data-nav-category="All gifts">Shop every gift <span>→</span></a></div><div class="category-list">
+      <button class="category-tile tile-wellness" data-category="Wellness"><span class="tile-visual"><span class="tile-emoji">🕯️</span><span class="tile-orbit">✳</span></span><span class="tile-label">The self-care soul <b>↗</b><small>Soft things for slower days</small></span></button>
+      <button class="category-tile tile-kids" data-category="For little ones"><span class="tile-visual"><span class="tile-emoji">🧸</span><span class="tile-orbit">✴</span></span><span class="tile-label">The little wonderer <b>↗</b><small>Big magic for small people</small></span></button>
+      <button class="category-tile tile-home" data-category="Home & tech"><span class="tile-visual"><span class="tile-emoji">🏡</span><span class="tile-orbit">✳</span></span><span class="tile-label">The homebody <b>↗</b><small>A little more cozy, always</small></span></button>
+      <button class="category-tile tile-nostalgia" data-category="Nostalgia"><span class="tile-visual"><span class="tile-emoji">🎁</span><span class="tile-orbit">✴</span></span><span class="tile-label">The sentimental one <b>↗</b><small>Keepsakes for the long haul</small></span></button>
+    </div></section>
+
+    <section class="shop-section" id="shop"><div class="section-wrap"><div class="section-heading shop-heading"><div><p class="eyebrow">THE GOOD STUFF, ALL IN ONE PLACE</p><h2>Gifts with a little <em>more heart.</em></h2></div><div class="shop-controls"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg><input id="product-search" type="search" placeholder="Find a little something" aria-label="Search gifts" /></label><select id="sort-products" aria-label="Sort products"><option value="featured">Sort: Our favourites</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></div></div><div class="filter-row" id="filter-row"><button class="filter-chip active" data-category="All gifts">All the good things <span>8</span></button><button class="filter-chip" data-category="Wellness">Slow moments</button><button class="filter-chip" data-category="For little ones">Little ones</button><button class="filter-chip" data-category="Home & tech">Home & tech</button><button class="filter-chip" data-category="Personal touches">Personal touches</button><button class="filter-chip" data-category="Nostalgia">Nostalgia</button><button class="filter-chip" data-category="Collectibles">Collectibles</button></div><div class="product-grid" id="product-grid"><div class="loading-state">Gathering the good things…</div></div></div></section>
+
+    <section class="story-section" id="story"><div class="story-art"><div class="story-circle">✳</div><span class="story-scribble">made with feeling</span><span class="story-gift">🎁</span></div><div class="story-copy"><p class="eyebrow">A NOTE FROM OUR HOUSE TO YOURS</p><h2>Less “what do I get?”<br/>More <em>“this is so them.”</em></h2><p>Winter House is for the feeling behind the gift. We find thoughtful, useful, just-a-little-unexpected things that make people feel truly seen.</p><a href="#shop" class="text-link">A little more about us <span>→</span></a></div></section>
+    <section class="newsletter"><div class="newsletter-flower">✳</div><p class="eyebrow">GOOD THINGS, OCCASIONALLY</p><h2>Letters from the <em>cozy side.</em></h2><p>Thoughtful gift ideas, notes from our little world, and a bit of seasonal sparkle.</p><form id="newsletter-form"><input type="email" required placeholder="Your email address" aria-label="Your email address"/><button type="submit">Count me in <span>→</span></button></form><small id="newsletter-message">No noise. Just the nice things.</small></section>
+  </main>
+  <footer><a class="brand footer-brand" href="#top"><span class="brand-mark">✳</span><span>WINTER<span class="brand-light"> HOUSE</span><small>THOUGHTFUL THINGS, GIVEN WELL</small></span></a><span>© 2026 Winter House. Made with a little extra love.</span><div><a href="#shop">Gift guide</a><a href="#story">Our story</a><a href="mailto:hello@winterhouse.example">Say hello</a></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim"></div><aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag" aria-hidden="true"><div class="drawer-header"><div><p class="eyebrow">A VERY GOOD CHOICE</p><h2>Your little bag <span id="drawer-count"></span></h2></div><button class="icon-button close-cart" aria-label="Close bag">×</button></div><div class="shipping-note"><span>✳</span> You're one lovely gift closer to Christmas.</div><div class="cart-items" id="cart-items"></div><div class="cart-empty" id="cart-empty"><span>✳</span><h3>Your bag is taking a little nap.</h3><p>When something feels just right, you'll find it here.</p><button class="primary-button continue-shopping">Find their something <span>↗</span></button></div><div class="drawer-footer" id="drawer-footer"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div><p>Shipping & taxes are calculated at checkout.</p><button id="checkout-button" class="primary-button checkout-button">Continue to checkout <span>→</span></button><small>Secure checkout · Complimentary gift wrap</small></div></aside>
+  <div class="modal-backdrop" id="modal-backdrop"><div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-label="Gift details"><button class="icon-button modal-close" aria-label="Close details">×</button><div id="modal-content"></div></div></div>
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/motion.js"></script>
+</body></html>

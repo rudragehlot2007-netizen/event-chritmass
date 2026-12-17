@@ -1,0 +1,6 @@
+.amazon-link{color:var(--red);font-size:9px;font-weight:600;white-space:nowrap}
+.amazon-link:hover{text-decoration:underline;text-underline-offset:3px}
+.amazon-visit{justify-content:space-between;width:100%}
+.product-tag{max-width:calc(100% - 62px)}
+.product-image img{background:#eee8dc}
+.quick-add{display:grid;place-items:center;line-height:1}

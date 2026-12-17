@@ -1,0 +1,26 @@
+/* Layer depth and polished motion; controls stay stationary and easy to reach. */
+.hero-art{isolation:isolate;perspective:1000px}
+.hero-photo,.hero-glow,#three-stage,.floating-note,.hero-counter{will-change:transform}
+.hero-photo{transform:scale(1.08);translate:var(--pointer-x,0px) var(--pointer-y,0px);transition:filter .6s ease}
+#three-stage{translate:var(--pointer-x,0px) var(--pointer-y,0px)}
+.hero-art:hover .hero-photo{filter:saturate(1.03)}
+.hero-glow{background:radial-gradient(ellipse at 52% 42%,transparent 25%,rgba(15,28,19,.28) 100%),linear-gradient(90deg,transparent 55%,rgba(32,43,32,.14) 100%),linear-gradient(0deg,rgba(21,34,27,.28),transparent 55%)}
+.hero-copy{animation:copy-arrive .85s cubic-bezier(.2,.7,.2,1) both}
+.floating-note{box-shadow:0 16px 45px #17271e45;border:1px solid #fff9;backdrop-filter:blur(8px)}
+.category-tile{transform-style:preserve-3d}
+.tile-visual{isolation:isolate}
+.tile-visual:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff46;border-radius:50%;transform:scale(.66) rotate(-15deg);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.category-tile:hover .tile-visual:after{transform:scale(1) rotate(0);opacity:1}
+.product-card{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.product-card:hover,.product-card.motion-reveal.is-visible:hover{transform:translateY(-5px)}
+.product-image{box-shadow:0 2px 10px #26372c0a}
+.story-art{isolation:isolate;perspective:850px}
+.story-circle{transform-style:preserve-3d;text-shadow:0 12px 30px #17251e45}
+.story-gift{filter:drop-shadow(0 19px 18px #1a281f65)}
+.motion-reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.motion-reveal.is-visible{opacity:1;transform:translateY(0)}
+.product-card.motion-reveal{transform:translateY(18px)}
+.product-card.motion-reveal.is-visible{transform:translateY(0)}
+@keyframes copy-arrive{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.hero-photo{transform:scale(1.04)}.hero-glow,#three-stage{will-change:auto}.motion-reveal{transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.hero-copy{animation:none}.hero-photo,.hero-glow,#three-stage,.floating-note,.hero-counter{transform:none!important;will-change:auto}.motion-reveal,.product-card.motion-reveal{opacity:1;transform:none;transition:none}}
